@@ -3,7 +3,23 @@
 All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] — planned 3.0.2 (PR #1, draft)
+## [3.1.0] - 2026-12-08
+
+### Added
+- 15 new standalone providers with live, keyless NekoSune Game Tracker data: `helldivers2`, `arcraiders`, `fortnite`, `toweroffantasy`, `honkaiimpact3rd`, `borderlands`, `brawlstars`, `clashofclans`, `clashroyale`, `cookierunkingdom`, `roblox`, `guildwars2`, `fallout76`, `starcitizen`, `aion2` (each `@nekosuneprojects/<id>-api@1.0.0`), with `createHelldivers2()` … `createAION2()` shortcuts.
+- Live code updates, `watch()` events and offline disk cache across all code providers; `world()` for Warframe and the world-data games.
+- Offline smoke tests for every new provider and live-update API checks for the updated ones.
+
+### Changed
+- Bumped dependencies to `genshinimpact-api`, `honkaistarrail-api`, `zenlesszonezero-api`, `arknightsendfield-api`, `nte-api`, `wutheringwaves-api` and `warframe-api` `1.1.0`. `vrchat-api` stays at the published `1.0.0`.
+- `npm run check` covers all 23 adapters.
+
+### Release order
+1. Publish the 7 updated packages (`1.1.0`) and the 15 new packages (`1.0.0`) from their game-tracker branches.
+2. `npm install --package-lock-only` here so `package-lock.json` gets their registry integrity hashes, then `npm test`.
+3. Push to `main` (GitHub Actions publishes `gaming-infos@3.1.0`).
+
+## 3.0.2 (PR #1)
 
 ### Added
 - Integrated six **exact-version** standalone game APIs: `@nekosuneprojects/genshinimpact-api@1.0.0`, `@nekosuneprojects/honkaistarrail-api@1.0.0`, `@nekosuneprojects/zenlesszonezero-api@1.0.0`, `@nekosuneprojects/arknightsendfield-api@1.0.0`, `@nekosuneprojects/nte-api@1.0.0`, and `@nekosuneprojects/wutheringwaves-api@1.0.0`.

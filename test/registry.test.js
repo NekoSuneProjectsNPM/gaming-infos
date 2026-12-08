@@ -3,8 +3,26 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const gaming = require('../index');
 
-test('all eight standalone game providers are registered', () => {
-  assert.deepEqual(gaming.listProviders(), ['warframe', 'vrchat', 'genshinimpact', 'honkaistarrail', 'zenlesszonezero', 'arknightsendfield', 'nte', 'wutheringwaves']);
+const NEW_GAMES = [
+  ['helldivers2', 'Helldivers 2', 'createHelldivers2', { world: true }],
+  ['arcraiders', 'ARC Raiders', 'createARCRaiders', { world: true }],
+  ['fortnite', 'Fortnite', 'createFortnite', { codes: true, world: true }],
+  ['toweroffantasy', 'Tower of Fantasy', 'createTowerOfFantasy', { codes: true }],
+  ['honkaiimpact3rd', 'Honkai Impact 3rd', 'createHonkaiImpact3rd', { codes: true }],
+  ['borderlands', 'Borderlands', 'createBorderlands', { codes: true }],
+  ['brawlstars', 'Brawl Stars', 'createBrawlStars', { codes: true }],
+  ['clashofclans', 'Clash of Clans', 'createClashOfClans', { codes: true }],
+  ['clashroyale', 'Clash Royale', 'createClashRoyale', { codes: true }],
+  ['cookierunkingdom', 'Cookie Run: Kingdom', 'createCookieRunKingdom', { codes: true }],
+  ['roblox', 'Roblox', 'createRoblox', { codes: true }],
+  ['guildwars2', 'Guild Wars 2', 'createGuildWars2', { world: true }],
+  ['fallout76', 'Fallout 76', 'createFallout76', { world: true }],
+  ['starcitizen', 'Star Citizen', 'createStarCitizen', { world: true }],
+  ['aion2', 'AION 2', 'createAION2', { world: true }],
+];
+
+test('all 23 standalone game providers are registered', () => {
+  assert.deepEqual(gaming.listProviders(), ['warframe', 'vrchat', 'genshinimpact', 'honkaistarrail', 'zenlesszonezero', 'arknightsendfield', 'nte', 'wutheringwaves', ...NEW_GAMES.map(([id]) => id)]);
   assert.equal(gaming.providers.warframe.id, 'warframe');
   assert.equal(gaming.providers.vrchat.id, 'vrchat');
   assert.equal(gaming.providers.genshinimpact.id, 'genshinimpact');
@@ -16,7 +34,7 @@ test('all eight standalone game providers are registered', () => {
 });
 
 test('unknown games are rejected explicitly', () => {
-  assert.throws(() => gaming.createClient('fortnite'), /not installed/);
+  assert.throws(() => gaming.createClient('notarealgame'), /not installed/);
   assert.throws(() => gaming.createClient(''), TypeError);
 });
 
@@ -115,4 +133,30 @@ test('new provider shortcuts reject invalid options', () => {
   assert.throws(() => gaming[factory](null),TypeError);
   assert.throws(() => gaming[factory]([]),TypeError);
  }
+});
+
+test('live Game Tracker providers work offline from bundled JSON and expose codes/world/watch', async () => {
+  const networkBlocked = async () => { throw Error('Unexpected network request from offline smoke test'); };
+  for (const [id, expectedName, factory, kinds] of NEW_GAMES) {
+    const client = gaming[factory]({ live: false, fetchImpl: networkBlocked });
+    assert.equal((await client.About()).name, expectedName, id);
+    assert.equal(typeof client.watch, 'function', id);
+    assert.equal(typeof client.world, 'function', id);
+    if (kinds.codes) {
+      const doc = await client.codes.snapshot();
+      for (const key of ['Active', 'Expired', 'Unknown']) assert.ok(Array.isArray(doc[key]), id + ' missing ' + key);
+    } else assert.equal(client.codes, null, id);
+    assert.equal(gaming.createClient(id.toUpperCase()).About instanceof Function, true);
+    assert.throws(() => gaming[factory](null), TypeError);
+    assert.throws(() => gaming[factory]([]), TypeError);
+  }
+});
+
+test('updated code providers expose live updates', () => {
+  for (const factory of ['createGenshinImpact', 'createHonkaiStarRail', 'createZenlessZoneZero', 'createArknightsEndfield', 'createNTE', 'createWutheringWaves', 'createWarframe']) {
+    const client = gaming[factory]({ live: false });
+    assert.equal(typeof client.watch, 'function', factory);
+    assert.equal(typeof client.live.status, 'function', factory);
+  }
+  assert.equal(typeof gaming.createWarframe({ live: false }).world, 'function');
 });
